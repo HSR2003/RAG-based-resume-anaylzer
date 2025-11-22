@@ -2,3 +2,7 @@ node_modules/
 venv/
 dist/
 __pycache__/
+/testbackend/.env
+.husky
+Dockerfile~
+*.tar

@@ -3,63 +3,22 @@ import { cx } from 'classix';
 import { Button } from "../ui/button";
 import { ArrowUpIcon } from "./icons"
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
 
 interface ChatInputProps {
     question: string;
     setQuestion: (question: string) => void;
+    chatMessage: string;
+    setChatMessage: (message: string) => void;
     onSubmit: (text?: string) => void;
+    onChatSubmit: () => void;
     isLoading: boolean;
+    canSubmit: boolean;
+    canSubmitChat: boolean;
 }
 
-const suggestedActions = [
-    {
-        title: 'How is the weather',
-        label: 'in Vienna?',
-        action: 'How is the weather in Vienna today?',
-    },
-    {
-        title: 'Tell me a fun fact',
-        label: 'about pandas',
-        action: 'Tell me an interesting fact about pandas',
-    },
-];
-
-export const ChatInput = ({ question, setQuestion, onSubmit, isLoading }: ChatInputProps) => {
-    const [showSuggestions, setShowSuggestions] = useState(true);
-
+export const ChatInput = ({ question, setQuestion, chatMessage, setChatMessage, onSubmit, onChatSubmit, isLoading, canSubmit, canSubmitChat }: ChatInputProps) => {
     return(
     <div className="relative w-full flex flex-col gap-4">
-        {showSuggestions && (
-            <div className="hidden md:grid sm:grid-cols-2 gap-2 w-full">
-                {suggestedActions.map((suggestedAction, index) => (
-                    <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 20 }}
-                    transition={{ delay: 0.05 * index }}
-                    key={index}
-                    className={index > 1 ? 'hidden sm:block' : 'block'}
-                    >
-                        <Button
-                            variant="ghost"
-                            onClick={ () => {
-                                const text = suggestedAction.action;
-                                onSubmit(text);
-                                setShowSuggestions(false);
-                            }}
-                            className="text-left border rounded-xl px-4 py-3.5 text-sm flex-1 gap-1 sm:flex-col w-full h-auto justify-start items-start"
-                        >
-                            <span className="font-medium">{suggestedAction.title}</span>
-                            <span className="text-muted-foreground">
-                            {suggestedAction.label}
-                            </span>
-                        </Button>
-                    </motion.div>
-                ))}
-            </div>
-        )}
         <input
         type="file"
         className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
@@ -67,36 +26,84 @@ export const ChatInput = ({ question, setQuestion, onSubmit, isLoading }: ChatIn
         tabIndex={-1}
         />
 
-        <Textarea
-        placeholder="Send a message..."
-        className={cx(
-            'min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-xl text-base bg-muted',
-        )}
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
+        <div className="relative">
+            <Textarea
+            placeholder="Paste or describe the job description..."
+            className={cx(
+                'min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-xl text-base bg-muted',
+            )}
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
 
-                if (isLoading) {
-                    toast.error('Please wait for the model to finish its response!');
-                } else {
-                    setShowSuggestions(false);
-                    onSubmit();
+                    if (isLoading) {
+                        toast.error('Please wait for the model to finish its response!');
+                    } else if (!canSubmit) {
+                        toast.error('Enter a job description to analyze.');
+                    } else {
+                        onSubmit();
+                    }
                 }
-            }
-        }}
-        rows={3}
-        autoFocus
-        />
+            }}
+            rows={3}
+            autoFocus
+            />
 
-        <Button 
-            className="rounded-full p-1.5 h-fit absolute bottom-2 right-2 m-0.5 border dark:border-zinc-600"
-            onClick={() => onSubmit(question)}
-            disabled={question.length === 0}
-        >
-            <ArrowUpIcon size={14} />
-        </Button>
+            <Button 
+                className="rounded-full p-2.5 h-fit absolute bottom-3 right-3 m-0.5 border dark:border-zinc-600"
+                onClick={() => {
+                    if (!canSubmit) {
+                        toast.error('Enter a job description to analyze.');
+                        return;
+                    }
+                    onSubmit(question);
+                }}
+                disabled={!canSubmit}
+            >
+                <ArrowUpIcon size={18} />
+            </Button>
+        </div>
+
+        <div className="relative">
+            <Textarea
+            placeholder="chat"
+            className={cx(
+                'min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-xl text-base bg-muted',
+            )}
+            value={chatMessage}
+            onChange={(e) => setChatMessage(e.target.value)}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+
+                    if (isLoading) {
+                        toast.error('Please wait for the model to finish its response!');
+                    } else if (!canSubmitChat) {
+                        toast.error('Please enter a message.');
+                    } else {
+                        onChatSubmit();
+                    }
+                }
+            }}
+            rows={3}
+            />
+
+            <Button 
+                className="rounded-full p-2.5 h-fit absolute bottom-3 right-3 m-0.5 border dark:border-zinc-600"
+                onClick={() => {
+                    if (!canSubmitChat) {
+                        toast.error('Please enter a message.');
+                        return;
+                    }
+                    onChatSubmit();
+                }}
+                disabled={!canSubmitChat}
+            >
+                <ArrowUpIcon size={18} />
+            </Button>
+        </div>
     </div>
     );
 }

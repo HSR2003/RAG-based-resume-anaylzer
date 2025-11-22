@@ -10,7 +10,15 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
-    return savedTheme === 'dark';
+    // Default to dark theme if no saved preference
+    const shouldBeDark = savedTheme === null ? true : savedTheme === 'dark';
+    // Apply dark class immediately on initial render
+    if (shouldBeDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    return shouldBeDark;
   });
 
   useEffect(() => {

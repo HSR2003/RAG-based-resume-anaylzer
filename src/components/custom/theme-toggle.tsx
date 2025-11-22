@@ -8,13 +8,13 @@ export function ThemeToggle() {
   return (
     <Button
       variant="outline"
-      className="bg-background border border-gray text-gray-600 hover:white dark:text-gray-200 h-10"
+      className="bg-background border border-gray text-gray-600 hover:white dark:text-gray-200"
       onClick={toggleTheme}
     >
       {isDarkMode ? (
-        <Moon className="h-[1.2rem] w-[1.2rem]" />
+        <Moon className="h-[1.5rem] w-[1.5rem]" />
       ) : (
-        <Sun className="h-[1.2rem] w-[1.2rem]" />
+        <Sun className="h-[1.5rem] w-[1.5rem]" />
       )}
       <span className="sr-only">Toggle theme</span>
     </Button>
